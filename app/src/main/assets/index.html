@@ -22,7 +22,7 @@ nav button{flex:1;border:0;background:none;font-size:11px;color:var(--mu);paddin
 .card .balls i{background:var(--bd)}.card .balls i.f{background:#2a7de1;color:#fff}.card .balls i.w{background:#d64545;color:#fff}
 .avb{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--bd);overflow:hidden;cursor:pointer;flex:none;margin-bottom:10px}.avi{width:100%;height:100%;object-fit:cover}.av{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
 #cam{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:#000;display:flex;gap:8px;padding:8px}
-@media(orientation:portrait){#cam{flex-direction:column;overflow:auto}#cam .cr{flex:0 0 32vh;min-height:150px;order:-1}#cam .cl{flex:1 0 auto;overflow:visible}#cam.s .cr{flex-basis:18vh;min-height:110px}#cam.l .cr{flex-basis:52vh}}
+
 #cam .cl{flex:0 0 48%;overflow:auto;color:#fff}#cam .cl .sb{margin:0 0 6px}#cam .cl .fs{display:none}
 #cam .pad{gap:6px}#cam .r{height:42px;font-size:18px;padding:0}#cam .ex{gap:6px;margin-top:6px}#cam .ex button,#cam .chips button{padding:8px 6px;font-size:13px}#cam .cl small{color:#bbb}
 #cam .cr{flex:1;position:relative;border-radius:14px;overflow:hidden;background:#111}#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -37,6 +37,16 @@ nav button{flex:1;border:0;background:none;font-size:11px;color:var(--mu);paddin
 .dots{display:flex;gap:3px;align-items:center}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #12316e;font-style:normal;font-size:8px;display:grid;place-items:center;color:#12316e;font-weight:700}.dots i.fl{background:#12316e;color:#fff}.dots i.w{background:#d64545;border-color:#d64545;color:#fff}
 .t1{display:flex;align-items:center;gap:10px;font-size:18px;flex-wrap:wrap}.t1 .lg{width:30px;height:30px;font-size:11px}.sc{font-weight:800;font-size:24px}.ov{opacity:.8}.tgt{font-size:12px;color:#ffd54a}.t2{margin-top:4px}.tv .balls{margin-top:6px}
 .cp{position:absolute;right:8px;top:56px;bottom:8px;width:46%;max-width:360px;overflow:auto;background:#000c;border-radius:12px;padding:8px;color:#fff;z-index:2}.cc button{padding:8px 12px;background:#000a;color:#fff;border:0}
+#cam{display:grid;grid-template-columns:1fr;grid-template-areas:"cr" "sb" "pd";grid-template-rows:auto auto 1fr;align-content:start;overflow:auto}
+#cam .cl{display:contents}#cam .sbw{grid-area:sb;min-width:0}#cam .pdw{grid-area:pd;min-width:0}
+#cam .cr{grid-area:cr;justify-self:center;width:min(100%,calc(26vh*var(--arn,1.78)));aspect-ratio:var(--arn,1.78);container-type:inline-size}
+#cam .cr video{object-fit:contain}
+#cam.pv{grid-template-columns:auto 1fr;grid-template-areas:"cr sb" "pd pd"}
+#cam.pv .cr{width:auto;height:34vh;justify-self:start}
+@media(orientation:landscape){#cam,#cam.pv{grid-template-columns:auto 1fr;grid-template-areas:"cr sb" "cr pd";grid-template-rows:auto 1fr;overflow:hidden}#cam .cr{width:55vw;height:auto;justify-self:start;align-self:start}#cam.pv .cr{width:auto;height:calc(100vh - 16px)}#cam .sbw,#cam .pdw{overflow:auto}}
+.bm>span:first-child{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.bm>span:last-child{flex:none}.bm{overflow:hidden}
+@container (max-width:430px){.tv{flex-wrap:wrap;border-radius:14px;font-size:10px}.tv .tl{display:none}.tc{flex:1 1 100%;order:-1;border-radius:14px 14px 0 0;padding:3px 6px}.tb,.tw{flex:1 1 50%}}
+@container (max-width:240px){.tb,.tw{flex:1 1 100%}.cc{flex-wrap:wrap;justify-content:flex-end;gap:4px}.cc button{padding:3px 6px;font-size:12px}}
 .fs{position:absolute;right:10px;top:10px;padding:2px 8px;background:#ffffff22;color:#fff;border:0;border-radius:8px}
 #sbx:fullscreen{display:flex;flex-direction:column;justify-content:center;font-size:130%;border-radius:0}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.r{height:64px;font-size:26px;font-weight:800}.r4{background:#2a7de1;color:#fff}.r6{background:var(--pr);color:#fff}
@@ -171,11 +181,12 @@ dots=v.ev.map(e=>`<i class="${e.w?'w':e.r>=4?'fl':''}">${e.w?'W':e.x==='wd'?'wd'
 return`<div class=tv><div class=tl>${lg(bt)}</div><div class=tb>${i.s==null?'':bm(i.s)}${bm(i.n)}</div><div class=tc><div><b>${bt.s}</b> v ${bl.s} <span class=ts>${s.runs}-${s.wk}</span> <small>${ov(s.balls)}</small>${ob<pp?' <span class=pp>P1</span>':''}</div><div class=tst>${st}</div></div><div class=tw><div class=bm><span>${bw?sn(bw):'—'}</span><span><b>${bf?bf.w+'-'+bf.r:''}</b> <small>${bf?ov(bf.b):''}</small></span></div><div class=dots>${dots}</div></div><div class=tl>${lg(bl)}</div></div>`}
 function tvbar_old(m){if(m.st==='up')return'';if(m.st==='done')return`<div class=tv><b>${m.res}</b></div>`;const i=m.inn[m.cur],s=stats(i),bt=tm(i.bat),v=cvo(i),b=k=>{const q=s.bat[k]||{r:0,b:0};return`${pn(m,i.bat,k)}${k===i.s?'*':''} <b>${q.r}</b>(${q.b})`};let g;if(m.cur){const tg=stats(m.inn[0]).runs+1,nd=tg-s.runs,left=m.ov*6-s.balls;g=`Target ${tg} · need ${nd} from ${left} · RRR ${rr(nd,left)}`}else g='CRR '+rr(s.runs,s.balls);
 return`<div class=tv><div class=t1>${lg(bt)}<span>${bt.n}</span><span class=sc>${s.runs}-${s.wk}</span><span class=ov>${ov(s.balls)} ov</span><span class=tgt>${g}</span></div><div class=t2>${i.s==null?'':b(i.s)} &nbsp;|&nbsp; ${b(i.n)} &nbsp;|&nbsp; ⚾ ${v.bw==null?'—':pn(m,i.bowl,v.bw)} ${v.r}-${v.w}</div><div class=balls>${v.ev.map(lab).join('')}</div></div>`}
-let CSZ='',CID='';
+let CSZ='',CID='',PVC='';
+function fitV(v){if(!v||!v.videoWidth)return;const c=$('#cam');if(!c)return;c.style.setProperty('--arn',(v.videoWidth/v.videoHeight).toFixed(3));PVC=v.videoWidth<v.videoHeight?'pv':'';c.classList.toggle('pv',PVC==='pv')}
 function szC(){const c=$('#cam');if(!c)return;const o=['s','','l'];CSZ=o[(o.indexOf(CSZ)+1)%3];c.classList.remove('s','l');if(CSZ)c.classList.add(CSZ)}
-function camUpd(){const m=cm(),c=$('#cam'),st=c.scrollTop,l=c.querySelector('.cl');l.innerHTML=sb(m)+pad(m);const t=c.querySelector('.tv'),nt=tvbar(m);if(t)t.outerHTML=nt||'';else if(nt)c.querySelector('.cr').insertAdjacentHTML('beforeend',nt);
+function camUpd(){const m=cm(),c=$('#cam'),st=c.scrollTop;c.querySelector('.sbw').innerHTML=sb(m);c.querySelector('.pdw').innerHTML=pad(m);const t=c.querySelector('.tv'),nt=tvbar(m);if(t)t.outerHTML=nt||'';else if(nt)c.querySelector('.cr').insertAdjacentHTML('beforeend',nt);
 const v=c.querySelector('#cv'),src=RS||CS;if(v&&src&&v.srcObject!==src){v.srcObject=src;const p=v.play();if(p)p.catch(()=>{})}c.scrollTop=st}
-function camV(){const m=cm();return`<div id=cam class="${CSZ}"><div class=cl>${sb(m)}${pad(m)}</div><div class=cr><video id=cv autoplay playsinline muted></video>${tvbar(m)}<div class=cc><button onclick="szC()">⤢ Size</button><button onclick="srcS()">📷 Source</button><button onclick="flipC()">🔄</button><button onclick="micC()">🎤</button><button class=wk onclick="closeCam()">✕</button></div></div></div>`}
+function camV(){const m=cm();return`<div id=cam class="${PVC}"><div class=cl><div class=sbw>${sb(m)}</div><div class=pdw>${pad(m)}</div></div><div class=cr><video id=cv autoplay playsinline muted onloadedmetadata="fitV(this)" onresize="fitV(this)"></video>${tvbar(m)}<div class=cc><button onclick="srcS()">📷 Source</button><button onclick="flipC()">🔄</button><button onclick="micC()">🎤</button><button class=wk onclick="closeCam()">✕</button></div></div></div>`}
 function openCam(id){V={t:'cam',id};render();startCam()}
 function startCam(){if(CS)CS.getTracks().forEach(t=>t.stop());if(!navigator.mediaDevices)return toast('Camera is not supported here');navigator.mediaDevices.getUserMedia({video:DID?{deviceId:{exact:DID}}:{facingMode:FM},audio:true}).then(s=>{CS=s;const v=$('#cv');if(v)v.srcObject=s}).catch(()=>{toast('Camera blocked');const c=$('.cr');if(c&&!c.querySelector('.cm'))c.insertAdjacentHTML('afterbegin','<div class=cm style="position:absolute;inset:0;background:#111;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:14px">Camera is blocked inside this app view.<br>Try opening the link in Chrome, or use the Android app version.</div>')})}
 let RS=null,PC=null,SIGIP='',WT;
