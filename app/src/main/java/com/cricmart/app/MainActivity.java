@@ -5,6 +5,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +26,10 @@ import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -105,6 +113,49 @@ public class MainActivity extends Activity {
                             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE) : 0;
                     getWindow().getDecorView().setSystemUiVisibility(f);
                 });
+            }
+
+            @JavascriptInterface
+            public void wifi() {
+                try {
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                    for (Network n : cm.getAllNetworks()) {
+                        NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                        if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                            cm.bindProcessToNetwork(n);
+                            return;
+                        }
+                    }
+                } catch (Exception e) {
+                }
+            }
+
+            @JavascriptInterface
+            public void req(final int id, final String method, final String url, final String body) {
+                new Thread(() -> {
+                    String res;
+                    try {
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setRequestMethod(method);
+                        c.setConnectTimeout(5000);
+                        c.setReadTimeout(8000);
+                        if ("POST".equals(method)) {
+                            c.setDoOutput(true);
+                            byte[] bb = body.getBytes(StandardCharsets.UTF_8);
+                            c.setFixedLengthStreamingMode(bb.length);
+                            c.getOutputStream().write(bb);
+                        }
+                        BufferedReader rd = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8));
+                        StringBuilder sb = new StringBuilder();
+                        String ln;
+                        while ((ln = rd.readLine()) != null) sb.append(ln);
+                        res = sb.toString();
+                    } catch (Exception e) {
+                        res = "ERR:" + e.getMessage();
+                    }
+                    final String out = JSONObject.quote(res);
+                    runOnUiThread(() -> web.evaluateJavascript("window.__r(" + id + "," + out + ")", null));
+                }).start();
             }
 
             @JavascriptInterface
