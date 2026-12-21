@@ -40,13 +40,13 @@ nav button{flex:1;border:0;background:none;font-size:11px;color:var(--mu);paddin
 #cam{display:grid;grid-template-columns:1fr;grid-template-areas:"cr" "sb" "pd";grid-template-rows:auto auto 1fr;align-content:start;overflow:auto}
 #cam .cl{display:contents}#cam .sbw{grid-area:sb;min-width:0}#cam .pdw{grid-area:pd;min-width:0}
 #cam .cr{grid-area:cr;justify-self:center;width:min(100%,calc(26vh*var(--arn,1.78)));aspect-ratio:var(--arn,1.78);container-type:inline-size}
-#cam .cr video{object-fit:contain}
+#cam .cr video{object-fit:cover}
 #cam.pv{grid-template-columns:auto 1fr;grid-template-areas:"cr sb" "pd pd"}
 #cam.pv .cr{width:auto;height:34vh;justify-self:start}
 @media(orientation:landscape){#cam,#cam.pv{grid-template-columns:auto 1fr;grid-template-areas:"cr sb" "cr pd";grid-template-rows:auto 1fr;overflow:hidden}#cam .cr{width:55vw;height:auto;justify-self:start;align-self:start}#cam.pv .cr{width:auto;height:calc(100vh - 16px)}#cam .sbw,#cam .pdw{overflow:auto}}
 .bm>span:first-child{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.bm>span:last-child{flex:none}.bm{overflow:hidden}
-@container (max-width:430px){.tv{flex-wrap:wrap;border-radius:14px;font-size:10px}.tv .tl{display:none}.tc{flex:1 1 100%;order:-1;border-radius:14px 14px 0 0;padding:3px 6px}.tb,.tw{flex:1 1 50%}}
-@container (max-width:240px){.tb,.tw{flex:1 1 100%}.cc{flex-wrap:wrap;justify-content:flex-end;gap:4px}.cc button{padding:3px 6px;font-size:12px}}
+#cam .tv{font-size:max(7px,2.4cqw);border-radius:2.5em}#cam .tv .lg{width:2.8em;height:2.8em;font-size:.8em}#cam .tl{padding:0 .5em}#cam .tb,#cam .tw{padding:.3em .7em}#cam .tc{padding:.3em .7em;border-radius:2em}#cam .ts{font-size:1.4em}#cam .tst{font-size:.75em}#cam .dots i{width:1.35em;height:1.35em;font-size:.75em}
+@container (max-width:420px){.cc{gap:4px}.cc button{padding:3px 7px;font-size:12px}}
 .fs{position:absolute;right:10px;top:10px;padding:2px 8px;background:#ffffff22;color:#fff;border:0;border-radius:8px}
 #sbx:fullscreen{display:flex;flex-direction:column;justify-content:center;font-size:130%;border-radius:0}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.r{height:64px;font-size:26px;font-weight:800}.r4{background:#2a7de1;color:#fff}.r6{background:var(--pr);color:#fff}
@@ -182,13 +182,13 @@ return`<div class=tv><div class=tl>${lg(bt)}</div><div class=tb>${i.s==null?'':b
 function tvbar_old(m){if(m.st==='up')return'';if(m.st==='done')return`<div class=tv><b>${m.res}</b></div>`;const i=m.inn[m.cur],s=stats(i),bt=tm(i.bat),v=cvo(i),b=k=>{const q=s.bat[k]||{r:0,b:0};return`${pn(m,i.bat,k)}${k===i.s?'*':''} <b>${q.r}</b>(${q.b})`};let g;if(m.cur){const tg=stats(m.inn[0]).runs+1,nd=tg-s.runs,left=m.ov*6-s.balls;g=`Target ${tg} · need ${nd} from ${left} · RRR ${rr(nd,left)}`}else g='CRR '+rr(s.runs,s.balls);
 return`<div class=tv><div class=t1>${lg(bt)}<span>${bt.n}</span><span class=sc>${s.runs}-${s.wk}</span><span class=ov>${ov(s.balls)} ov</span><span class=tgt>${g}</span></div><div class=t2>${i.s==null?'':b(i.s)} &nbsp;|&nbsp; ${b(i.n)} &nbsp;|&nbsp; ⚾ ${v.bw==null?'—':pn(m,i.bowl,v.bw)} ${v.r}-${v.w}</div><div class=balls>${v.ev.map(lab).join('')}</div></div>`}
 let CSZ='',CID='',PVC='';
-function fitV(v){if(!v||!v.videoWidth)return;const c=$('#cam');if(!c)return;c.style.setProperty('--arn',(v.videoWidth/v.videoHeight).toFixed(3));PVC=v.videoWidth<v.videoHeight?'pv':'';c.classList.toggle('pv',PVC==='pv')}
+function fitV(v){if(!v||!v.videoWidth)return;const c=$('#cam');if(!c)return;c.style.setProperty('--arn','1.778');PVC='';c.classList.remove('pv')}
 function szC(){const c=$('#cam');if(!c)return;const o=['s','','l'];CSZ=o[(o.indexOf(CSZ)+1)%3];c.classList.remove('s','l');if(CSZ)c.classList.add(CSZ)}
 function camUpd(){const m=cm(),c=$('#cam'),st=c.scrollTop;c.querySelector('.sbw').innerHTML=sb(m);c.querySelector('.pdw').innerHTML=pad(m);const t=c.querySelector('.tv'),nt=tvbar(m);if(t)t.outerHTML=nt||'';else if(nt)c.querySelector('.cr').insertAdjacentHTML('beforeend',nt);
 const v=c.querySelector('#cv'),src=RS||CS;if(v&&src&&v.srcObject!==src){v.srcObject=src;const p=v.play();if(p)p.catch(()=>{})}c.scrollTop=st}
 function camV(){const m=cm();return`<div id=cam class="${PVC}"><div class=cl><div class=sbw>${sb(m)}</div><div class=pdw>${pad(m)}</div></div><div class=cr><video id=cv autoplay playsinline muted onloadedmetadata="fitV(this)" onresize="fitV(this)"></video>${tvbar(m)}<div class=cc><button onclick="srcS()">📷 Source</button><button onclick="flipC()">🔄</button><button onclick="micC()">🎤</button><button class=wk onclick="closeCam()">✕</button></div></div></div>`}
 function openCam(id){V={t:'cam',id};render();startCam()}
-function startCam(){if(CS)CS.getTracks().forEach(t=>t.stop());if(!navigator.mediaDevices)return toast('Camera is not supported here');navigator.mediaDevices.getUserMedia({video:DID?{deviceId:{exact:DID}}:{facingMode:FM},audio:true}).then(s=>{CS=s;const v=$('#cv');if(v)v.srcObject=s}).catch(()=>{toast('Camera blocked');const c=$('.cr');if(c&&!c.querySelector('.cm'))c.insertAdjacentHTML('afterbegin','<div class=cm style="position:absolute;inset:0;background:#111;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:14px">Camera is blocked inside this app view.<br>Try opening the link in Chrome, or use the Android app version.</div>')})}
+function startCam(){if(CS)CS.getTracks().forEach(t=>t.stop());if(!navigator.mediaDevices)return toast('Camera is not supported here');navigator.mediaDevices.getUserMedia({video:Object.assign(DID?{deviceId:{exact:DID}}:{facingMode:FM},{width:{ideal:1280},height:{ideal:720},aspectRatio:{ideal:1.7778}}),audio:true}).then(s=>{CS=s;const v=$('#cv');if(v)v.srcObject=s}).catch(()=>{toast('Camera blocked');const c=$('.cr');if(c&&!c.querySelector('.cm'))c.insertAdjacentHTML('afterbegin','<div class=cm style="position:absolute;inset:0;background:#111;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:14px">Camera is blocked inside this app view.<br>Try opening the link in Chrome, or use the Android app version.</div>')})}
 let RS=null,PC=null,SIGIP='',WT;
 const sgn=(ip,to,msg)=>req('POST','http://'+ip+':8765/m/cm/'+to,JSON.stringify(msg));
 const spl=async(ip,me)=>(JSON.parse(await req('GET','http://'+ip+':8765/m/cm/'+me))).map(x=>JSON.parse(x));
@@ -208,7 +208,7 @@ function fixD(d){const my=window.Droid&&Droid.ip?pickIp(Droid.ip()):'';return{ty
 let RQ=0,RQS={};window.__r=(id,t)=>{const f=RQS[id];delete RQS[id];f&&f(t)};
 function req(method,url,body){return new Promise((res,rej)=>{if(window.Droid&&Droid.req){const id=++RQ;RQS[id]=t=>t.indexOf('ERR:')===0?rej(new Error(t.slice(4))):res(t);Droid.req(id,method,url,body||'')}else fetch(url,{method,body:body||undefined}).then(r=>r.text()).then(res,rej)})}
 const rst=t=>{const e=$('#rs');if(e)e.textContent=t};
-async function camStream(){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true});const v=$('#rv2');if(v)v.srcObject=s;return s}
+async function camStream(){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},aspectRatio:{ideal:1.7778}},audio:true});const v=$('#rv2');if(v)v.srcObject=s;return s}
 async function conn(ip,s){try{rst('Connecting to '+ip+'…');if(window.Droid&&Droid.wifi)Droid.wifi();if(PC)PC.close();PC=new RTCPeerConnection({iceServers:[]});s.getTracks().forEach(t=>PC.addTrack(t,s));
 PC.onconnectionstatechange=()=>{if(PC.connectionState==='connected')rst('Connected. Keep this phone steady.');if(PC.connectionState==='failed')rst('Connection failed. Both phones must be on the same hotspot.')};
 const o=await PC.createOffer();await PC.setLocalDescription(o);await gathered(PC);const sid=Date.now();await sgn(ip,'scorer',{t:'offer',sid,d:fixD(PC.localDescription)});rst('Sent. Waiting for the scorer phone…');
