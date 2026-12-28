@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private ServerSocket srv;
+    private volatile String pageHtml = "<html><body>Open Cric Mart on the scorer phone.</body></html>";
+    private volatile String barHtml = "";
     private final Map<String, List<String>> box = new ConcurrentHashMap<>();
 
     @Override
@@ -159,6 +161,16 @@ public class MainActivity extends Activity {
             }
 
             @JavascriptInterface
+            public void ov(String h) {
+                barHtml = h == null ? "" : h;
+            }
+
+            @JavascriptInterface
+            public void ovPage(String h) {
+                if (h != null && !h.isEmpty()) pageHtml = h;
+            }
+
+            @JavascriptInterface
             public void startServer() {
                 startSrv();
             }
@@ -224,9 +236,16 @@ public class MainActivity extends Activity {
             String body = new String(buf, 0, got);
             String out = "[]";
             int code = 200;
+            String ct = "application/json; charset=utf-8";
             if ("OPTIONS".equals(method)) {
                 code = 204;
                 out = "";
+            } else if (path.startsWith("/overlay")) {
+                out = pageHtml;
+                ct = "text/html; charset=utf-8";
+            } else if (path.startsWith("/ov")) {
+                out = barHtml;
+                ct = "text/html; charset=utf-8";
             } else if (path.startsWith("/m/")) {
                 String key = path.substring(3);
                 if ("POST".equals(method)) {
@@ -249,7 +268,7 @@ public class MainActivity extends Activity {
             String head = "HTTP/1.1 " + code + (code == 204 ? " No Content" : code == 404 ? " Not Found" : " OK")
                     + "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *"
                     + "\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Private-Network: true"
-                    + "\r\nContent-Type: application/json\r\nContent-Length: " + bytes.length
+                    + "\r\nContent-Type: " + ct + "\r\nCache-Control: no-store\r\nContent-Length: " + bytes.length
                     + "\r\nConnection: close\r\n\r\n";
             OutputStream o = c.getOutputStream();
             o.write(head.getBytes(StandardCharsets.UTF_8));
