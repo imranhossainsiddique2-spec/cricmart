@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private ServerSocket srv;
     private volatile String pageHtml = "<html><body>Open Cric Mart on the scorer phone.</body></html>";
     private volatile String barHtml = "";
+    private volatile String stateJson = "{\"m\":0}";
     private final Map<String, List<String>> box = new ConcurrentHashMap<>();
 
     @Override
@@ -171,6 +172,11 @@ public class MainActivity extends Activity {
             }
 
             @JavascriptInterface
+            public void state(String j) {
+                stateJson = j == null ? "{\"m\":0}" : j;
+            }
+
+            @JavascriptInterface
             public void startServer() {
                 startSrv();
             }
@@ -243,6 +249,8 @@ public class MainActivity extends Activity {
             } else if (path.startsWith("/overlay")) {
                 out = pageHtml;
                 ct = "text/html; charset=utf-8";
+            } else if (path.startsWith("/state")) {
+                out = stateJson;
             } else if (path.startsWith("/ov")) {
                 out = barHtml;
                 ct = "text/html; charset=utf-8";
